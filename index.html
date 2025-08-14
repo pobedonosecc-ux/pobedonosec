@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Победоносец — Taekwondo Hub</title>
+<meta name="theme-color" content="#0c2659">
+<style>
+  :root{
+    --brand-blue:#5390c1; --brand-beige:#ddc8a6; --brand-light:#f2f2f2; --brand-navy:#0c2659;
+    --bg:var(--brand-navy); --panel:rgba(12,38,89,.92); --text:var(--brand-light);
+    --muted:#b9c5d6; --border:#2a3b67; --accent:var(--brand-blue);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;font-family:"Avenir Next",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(120deg,#071634,var(--bg));color:var(--text)}
+  a{color:inherit;text-decoration:none}
+  nav{position:sticky;top:0;background:rgba(7,22,52,.7);backdrop-filter:blur(6px);border-bottom:1px solid var(--border);z-index:10}
+  .navwrap{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;gap:12px;align-items:center}
+  .brand{font-weight:800;letter-spacing:.4px}
+  .navlink{padding:8px 10px;border-radius:10px}
+  .navlink.active{background:#0b193a;border:1px solid var(--border)}
+  .spacer{flex:1}
+  .wrap{max-width:1200px;margin:24px auto;padding:0 16px}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.28)}
+  .title{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .title h1{font-size:22px;margin:0}
+  .badge{font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:999px;color:var(--brand-beige);background:rgba(221,200,166,.08)}
+  .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  @media(max-width:1200px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:700px){.cards{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .pill{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:4px 8px;color:var(--brand-beige);background:rgba(221,200,166,.08)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  input,select,textarea{background:#0b193a;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px 12px;outline:none}
+  .table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{border-bottom:1px solid var(--border);padding:10px 8px;text-align:left}
+  th{font-size:12px;color:var(--brand-beige);cursor:pointer;user-select:none}
+  tr:hover{background:rgba(255,255,255,.03)}
+  .right{text-align:right}
+</style>
+</head>
+<body>
+  <nav>
+    <div class="navwrap">
+      <div class="brand">🏆 Победоносец</div>
+      <a href="#/" class="navlink" data-route="home">Главная</a>
+      <a href="#/rankings" class="navlink" data-route="rankings">Рейтинги</a>
+      <a href="#/events" class="navlink" data-route="events">Ивенты</a>
+      <a href="#/chat" class="navlink" data-route="chat">Чат</a>
+      <a href="#/gyms" class="navlink" data-route="gyms">Залы</a>
+      <span class="spacer"></span><span class="pill">MVP</span>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <!-- HOME -->
+    <section id="page-home" class="panel">
+      <div class="title"><h1>Победоносец — Taekwondo Hub</h1><span class="badge">демо</span></div>
+      <div class="cards">
+        <a class="card" href="#/rankings"><h3>Рейтинги</h3><div>Фильтры по дивизионам, полу и весовым. Поиск и сортировка.</div><div><span class="pill">Россия</span> <span class="pill">Senior/Junior/Cadet</span></div></a>
+        <a class="card" href="#/events"><h3>Ивенты</h3><div>Список турниров/сборов с датами и городами.</div><div><span class="pill">G1–G4</span> <span class="pill">Сборы</span></div></a>
+        <a class="card" href="#/chat"><h3>Чат</h3><div>Комнаты: general, announcements, market. Пока локально.</div></a>
+        <a class="card" href="#/gyms"><h3>Адреса залов</h3><div>Карточки залов с ссылкой на карту.</div></a>
+      </div>
+    </section>
+
+    <!-- RANKINGS -->
+    <section id="page-rankings" class="panel" hidden>
+      <div class="title"><h1>Российские рейтинги</h1><span class="badge">демо-данные</span></div>
+      <div class="toolbar">
+        <select id="division"><option>Senior</option><option>Junior</option><option>Cadet</option></select>
+        <select id="gender"><option value="M">Мужчины</option><option value="W">Женщины</option></select>
+        <select id="weightCat"></select>
+        <input id="q" placeholder="Поиск по имени…" />
+        <span class="spacer"></span>
+        <span class="pill" id="count">0 записей</span>
+        <button class="navlink" id="downloadCsv">Скачать CSV</button>
+      </div>
+      <table class="table" id="tbl">
+        <thead><tr>
+          <th data-k="rank">RANK</th>
+          <th data-k="name">NAME</th>
+          <th data-k="member">MEMBER NATION</th>
+          <th data-k="division">DIVISION</th>
+          <th data-k="category">CATEGORY</th>
+          <th class="right" data-k="points">POINTS</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <!-- EVENTS -->
+    <section id="page-events" class="panel" hidden>
+      <div class="title"><h1>Ивенты</h1><span class="badge">демо</span></div>
+      <div class="cards" id="eventsList"></div>
+    </section>
+
+    <!-- CHAT -->
+    <section id="page-chat" class="panel" hidden>
+      <div class="title"><h1>Чат сообщества</h1><span class="badge">локальный (браузер)</span></div>
+      <div class="toolbar">
+        <input id="nick" placeholder="Никнейм" style="max-width:220px">
+        <select id="room"><option>general</option><option>announcements</option><option>market</option></select>
+      </div>
+      <div style="margin-top:10px;border:1px solid var(--border);border-radius:12px;padding:10px;background:#0b193a;height:320px;overflow:auto" id="chatLog"></div>
+      <div class="toolbar" style="margin-top:8px">
+        <input id="chatMsg" placeholder="Напишите сообщение…" style="flex:1">
+        <button class="navlink" id="sendBtn" style="border:1px solid var(--border)">Отправить</button>
+        <button class="navlink" id="clearChat" style="border:1px solid var(--border)">Очистить</button>
+      </div>
+      <div class="pill" style="margin-top:8px">Позже подключим online через Supabase (бесплатно)</div>
+    </section>
+
+    <!-- GYMS -->
+    <section id="page-gyms" class="panel" hidden>
+      <div class="title"><h1>Адреса залов</h1><span class="badge">Победоносец</span></div>
+      <div class="cards" id="gymsList"></div>
+    </section>
+  </div>
+
+<script>
+  // ===== SIMPLE ROUTER =====
+  const routes = {'':'page-home','#/':'page-home','#/rankings':'page-rankings','#/events':'page-events','#/chat':'page-chat','#/gyms':'page-gyms'};
+  function showRoute(){ const id = routes[location.hash] || 'page-home';
+    document.querySelectorAll('section[id^="page-"]').forEach(s=>s.hidden=true);
+    document.getElementById(id).hidden=false;
+    document.querySelectorAll('.navlink').forEach(a=>a.classList.remove('active'));
+    const active = document.querySelector(`.navlink[href='${location.hash||"#/"}']`); if(active) active.classList.add('active');}
+  addEventListener('hashchange',showRoute); showRoute();
+
+  // ===== RANKINGS =====
+  const SENIOR_M = ['-54','-58','-63','-68','-74','-80','-87','+87'];
+  const SENIOR_W = ['-46','-49','-53','-57','-62','-67','-73','+73'];
+  const JUNIOR_M = ['-45','-48','-51','-55','-59','-63','-68','-73','-78','+78'];
+  const JUNIOR_W = ['-42','-44','-46','-49','-52','-55','-59','-63','-68','+68'];
+  const CADET_M  = ['-33','-37','-41','-45','-49','-53','-57','-61','-65','+65'];
+  const CADET_W  = ['-29','-33','-37','-41','-44','-47','-51','-55','-59','+59'];
+  const rows = document.getElementById('rows');
+  const q = document.getElementById('q'); const division = document.getElementById('division'); const gender = document.getElementById('gender'); const weightCat = document.getElementById('weightCat'); const count = document.getElementById('count');
+
+  const DATA = [
+    {rank:1,name:'Иван Петров',member:'Russia',division:'Senior',gender:'M',category:'M -58 kg',points:220.00},
+    {rank:2,name:'Алексей Морозов',member:'Russia',division:'Senior',gender:'M',category:'M -68 kg',points:190.40},
+    {rank:1,name:'Анна Соколова',member:'Russia',division:'Senior',gender:'W',category:'W -49 kg',points:212.30},
+    {rank:1,name:'Адам Ахматжанов',member:'Russia',division:'Junior',gender:'M',category:'M -55 kg',points:140.00},
+    {rank:1,name:'София Соколова',member:'Russia',division:'Junior',gender:'W',category:'W -46 kg',points:128.20},
+    {rank:1,name:'Илья Новиков',member:'Russia',division:'Cadet',gender:'M',category:'M -41 kg',points:96.50},
+    {rank:1,name:'Амина Исаева',member:'Russia',division:'Cadet',gender:'W',category:'W -37 kg',points:94.20},
+  ];
+
+  function catsFor(div,g){
+    if (div==='Senior'&&g==='M') return SENIOR_M.map(x=>`M ${x} kg`);
+    if (div==='Senior'&&g==='W') return SENIOR_W.map(x=>`W ${x} kg`);
+    if (div==='Junior'&&g==='M') return JUNIOR_M.map(x=>`M ${x} kg`);
+    if (div==='Junior'&&g==='W') return JUNIOR_W.map(x=>`W ${x} kg`);
+    if (div==='Cadet' &&g==='M') return CADET_M .map(x=>`M ${x} kg`);
+    if (div==='Cadet' &&g==='W') return CADET_W .map(x=>`W ${x} kg`);
+    return [];
+  }
+  function populateCats(){ const cats = catsFor(division.value, gender.value);
+    weightCat.innerHTML = '<option value="">Все категории</option>' + cats.map(c=>`<option>${c}</option>`).join(''); }
+  gender.addEventListener('change', ()=>{ populateCats(); render(); });
+  division.addEventListener('change', ()=>{ populateCats(); render(); });
+
+  let sortBy = 'rank', sortDir = 'asc';
+  document.querySelectorAll('th[data-k]').forEach(th=>{
+    th.addEventListener('click', ()=>{
+      const k=th.getAttribute('data-k');
+      if(sortBy===k){ sortDir = (sortDir==='asc')?'desc':'asc'; } else { sortBy=k; sortDir='asc'; }
+      render();
+    });
+  });
+  [q, weightCat].forEach(el=>el.addEventListener('input', render));
+
+  function render(){
+    let arr = DATA.filter(d=>d.division===division.value && d.gender===gender.value);
+    if (weightCat.value) arr = arr.filter(d=>d.category===weightCat.value);
+    const text = q.value.toLowerCase().trim(); if (text) arr = arr.filter(d=>d.name.toLowerCase().includes(text));
+    arr.sort((a,b)=>{ const dir=(sortDir==='asc')?1:-1; const ax=a[sortBy], bx=b[sortBy];
+      if (typeof ax==='number' && typeof bx==='number') return (ax-bx)*dir;
+      return String(ax).localeCompare(String(bx))*dir; });
+    rows.innerHTML = arr.map(d=>`<tr>
+      <td>${d.rank}</td><td>${d.name}</td><td>${d.member}</td><td>${d.division}</td><td>${d.category}</td><td class="right">${d.points.toFixed(2)}</td>
+    </tr>`).join('');
+    count.textContent = `${arr.length} записей`;
+  }
+  document.getElementById('downloadCsv').addEventListener('click', ()=>{
+    const headers=['RANK','NAME','MEMBER NATION','DIVISION','CATEGORY','POINTS'];
+    const text=[headers.join(',')].concat(DATA.map(d=>[d.rank,d.name.replaceAll(',',' '),d.member,d.division,d.category,d.points].join(','))).join('\n');
+    const blob=new Blob([text],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download='ru_tkd_rankings_demo.csv'; a.click(); URL.revokeObjectURL(url);
+  });
+  populateCats(); render();
+
+  // ===== EVENTS =====
+  const EVENTS = [
+    {title:'Kazakhstan Open (пример)', city:'Астана', dates:'14–15 Авг 2025', type:'G1', status:'registration closed'},
+    {title:'Russian Nationals (демо)', city:'Москва', dates:'10–12 Сен 2025', type:'RN', status:'registration opens soon'},
+    {title:'Training Camp — Sochi', city:'Сочи', dates:'20–27 Сен 2025', type:'Camp', status:'available'},
+    {title:'President’s Cup Europe (demo)', city:'София', dates:'2–5 Окт 2025', type:'G2', status:'planned'}
+  ];
+  document.getElementById('eventsList').innerHTML = EVENTS.map(e=>`
+    <div class="card"><h3>${e.title}</h3><div>${e.city} • ${e.dates}</div>
+      <div><span class="pill">${e.type}</span> <span class="pill">${e.status}</span></div></div>`).join('');
+
+  // ===== GYMS =====
+  const GYMS = [
+    {name:'Победоносец — Центральный зал', city:'Москва', address:'ул. Зарайская, дом 70, ГБУ ДО МКСШОР ВОСТОК', hours:'Пн–Сб 09:00–21:00', phone:'+7 (999) 000-00-00', map:'https://yandex.ru/maps/?text=Москва ул. Зарайская 70'}
+  ];
+  document.getElementById('gymsList').innerHTML = GYMS.map(g=>`
+    <div class="card"><h3>${g.name}</h3><div>${g.city}</div>
+      <div><span class="pill">${g.address}</span></div>
+      <div>Часы: ${g.hours}</div><div>Телефон: ${g.phone}</div>
+      <div style="margin-top:8px"><a class="navlink" style="border:1px solid var(--border)" target="_blank" href="${g.map}">Открыть на карте</a></div></div>`).join('');
+
+  // ===== CHAT (local, per-browser) =====
+  const chatLog=document.getElementById('chatLog'), chatMsg=document.getElementById('chatMsg'),
+        sendBtn=document.getElementById('sendBtn'), clearChat=document.getElementById('clearChat'),
+        nick=document.getElementById('nick'), room=document.getElementById('room');
+  const LS_KEY='pobedonosets-chat-v1';
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+  function loadChat(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||{} }catch{ return {} } }
+  function saveChat(d){ localStorage.setItem(LS_KEY, JSON.stringify(d)) }
+  function appendMessage(m){ const div=document.createElement('div');
+    div.innerHTML=`<b>${escapeHtml(m.nick)}</b> <span class="pill">#${escapeHtml(m.room)}</span> <span class="pill">${new Date(m.t).toLocaleTimeString()}</span><br>${escapeHtml(m.text)}`;
+    div.style.padding='6px 8px'; div.style.borderBottom='1px solid var(--border)'; chatLog.appendChild(div); chatLog.scrollTop=chatLog.scrollHeight; }
+  function renderChat(){ chatLog.innerHTML=''; (loadChat()[room.value]||[]).slice(-200).forEach(appendMessage); }
+  sendBtn.addEventListener('click', ()=>{ const text=chatMsg.value.trim(); if(!text) return; const n=nick.value.trim()||'Гость'; const r=room.value;
+    const data=loadChat(); if(!data[r]) data[r]=[]; const m={nick:n, room:r, text, t:Date.now()}; data[r].push(m); saveChat(data); chatMsg.value=''; appendMessage(m); });
+  clearChat.addEventListener('click', ()=>{ if(confirm('Очистить сообщения в этом браузере?')){ localStorage.removeItem(LS_KEY); renderChat(); }});
+  room.addEventListener('change', renderChat); renderChat();
+</script>
+</body>
+</html>
